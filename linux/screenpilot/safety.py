@@ -60,6 +60,10 @@ def describe(action) -> str:
         what = ", ".join(f"{k}: {' '.join(map(str, v)) if isinstance(v, list) else v}"[:80]
                          for k, v in args.items()) if isinstance(args, dict) else str(args)[:80]
         return f"use {action.target}" + (f" ({what})" if what else "") + (f" — {action.reason}" if action.reason else "")
+    if action.kind == "read":
+        return "read the text" + (f": {action.text}" if action.text else "")
+    if action.kind == "save":
+        return f"add what it read to {action.target}"
     if action.kind in ("press", "fill"):
         name = f'"{action.label}"' if action.label else f"control {action.target}"
         return f"{action.kind} {name}" + (f" with: {action.text}" if action.kind == "fill" else "") + \

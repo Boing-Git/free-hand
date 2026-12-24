@@ -18,7 +18,7 @@ DEFAULTS = {
     "mode": "shared",                   # shared (your desktop) | sandbox (its own)
     "backend": "local",                 # local (Ollama) | magnitude (bigger models) | claude
     "confirm": "risky",                 # always | risky | never
-    "maxSteps": 20,
+    "maxSteps": 30,
     "timeoutS": 300,
     "maxEdge": 1568,                    # long edge of what the model sees (ASK), in pixels
     "actPixels": 1050000,               # ACT: pixels the model sees (1366x768: Ollama's qwen3-vl makes any image

@@ -23,7 +23,7 @@ FIELDS = {11: "combo box", 52: "number field", 61: "field", 73: "field", 76: "fi
 ROLES = {7: "checkbox", 8: "menu checkbox", 29: "label", 32: "list item", 33: "menu", 35: "menu item", 37: "tab",
          43: "button", 44: "radio button", 45: "menu radio button", 51: "slider", 56: "cell", 62: "toggle button",
          88: "link", 91: "tree item", 129: "menu button", 130: "switch"}
-PRESSES = ("click", "press", "activate", "toggle", "jump", "open", "select", "clicked", "showmenu")
+PRESSES = ("click", "press", "activate", "toggle", "jump", "open", "select", "clicked", "showmenu", "dodefault")
 LABEL = 29
 SECRET = ("password", "passphrase", "passcode", "密码")
 
@@ -141,6 +141,21 @@ class Desktop:
 
     async def read(self, pid, title="") -> list:
         """The window's controls in the order they are in it; [] when the app offers none."""
+        out = (await self.walk(pid, title, self._node))[:MAX_CONTROLS]
+        for n, c in enumerate(out, 1):
+            c.id = n
+        return out
+
+    async def words(self, pid, title="") -> str:
+        """The text the window shows, a line per piece, without what its fields hold."""
+        lines = []
+        for t in await self.walk(pid, title, self._text_node):
+            if not lines or t != lines[-1]:
+                lines.append(t)
+        return "\n".join(lines)
+
+    async def walk(self, pid, title, visit) -> list:
+        """What visit(node, where) found in the window, in its order."""
         await self.connect()
         top = await self.window(pid, title)
         if top is None:
@@ -151,7 +166,7 @@ class Desktop:
             level = level[:MAX_NODES - seen]
             seen += len(level)
             left = max(0.05, deadline - time.monotonic())
-            tasks = [asyncio.ensure_future(self._node(node, at)) for at, node in level]
+            tasks = [asyncio.ensure_future(visit(node, at)) for at, node in level]
             try:
                 done, late = await asyncio.wait(tasks, timeout=left)
             finally:  # out of time, or STOP: nothing goes on behind it
@@ -161,17 +176,31 @@ class Desktop:
             level = []
             for t in tasks:
                 if t in done and not t.cancelled() and t.exception() is None:
-                    control, children = t.result()
-                    if control:
-                        found.append(control)
+                    got, children = t.result()
+                    if got:
+                        found.append(got)
                     level += children
                 elif t in done and not t.cancelled() and not isinstance(t.exception(), Gone):
                     raise t.exception()
         found.sort(key=lambda f: f[0])
-        out = [c for _, c in found[:MAX_CONTROLS]]
-        for n, c in enumerate(out, 1):
-            c.id = n
-        return out
+        return [got for _, got in found]
+
+    async def _text_node(self, node, at):
+        """One node's words, when nothing in it has words of its own."""
+        on, role = await asyncio.gather(self.states(node), self.call(node, "Accessible", "GetRole"))
+        if len(at) > 1 and not on(SHOWING) or role in (PASSWORD, TERMINAL) or on(EDITABLE):
+            return None, []
+        kids = [(at + (i,), tuple(k)) for i, k in enumerate(await self.call(node, "Accessible", "GetChildren"))]
+        if kids:
+            return None, kids
+        try:
+            text = await self.prop(node, "Accessible", "Name") or ""
+        except Gone:
+            text = ""
+        if A11Y + "Text" in await self.call(node, "Accessible", "GetInterfaces"):
+            text = await self.call(node, "Text", "GetText", "ii", [0, 5000]) or text
+        text = text.replace("\ufffc", "").strip()
+        return (at, text) if text else None, []
 
     async def _node(self, node, at):
         """One node: its control (or None) and where its children are."""
@@ -179,7 +208,10 @@ class Desktop:
         if len(at) > 1 and not on(SHOWING) or role in (PASSWORD, TERMINAL):
             return None, []
         kids = [(at + (i,), tuple(k)) for i, k in enumerate(await self.call(node, "Accessible", "GetChildren"))]
-        c = await self._control(node, role, on)
+        try:
+            c = await self._control(node, role, on)
+        except Gone:  # it won't say what it is: what is in it still counts
+            c = None
         if c and c.field:
             kids = []
         return (at, c) if c else None, kids
@@ -197,6 +229,10 @@ class Desktop:
         if field and A11Y + "Text" in has:
             value = await self.call(node, "Text", "GetText", "ii", [0, 2000])
         names = [str(a[0]).lower() for a in actions]
+        if names and not any(names):  # Chromium leaves the list's names empty, and gives them one by one
+            names = [str(await self.call(node, "Action", "GetName", "i", [i])).lower() for i in range(len(names))]
+        if role not in ROLES:  # Chromium gives this one to plain text as well
+            names = [n for n in names if n != "dodefault"]
         # GTK gives plain labels and windows actions too (copy, a menu): only a press counts
         action = next((names.index(p) for p in PRESSES if p in names), -1) if role != LABEL else -1
         if action < 0 and role != LABEL and not field:

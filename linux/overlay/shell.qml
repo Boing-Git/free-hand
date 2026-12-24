@@ -83,6 +83,7 @@ ShellRoot {
     readonly property color errorContainer: role("error_container", "#93000a")
     readonly property color inkErrorContainer: role("on_error_container", "#ffdad6")
     readonly property color surfaceHigh: role("surface_container_high", "#2a292f")
+    readonly property color surfaceLowest: role("surface_container_lowest", "#0e0e13")
     readonly property color inkSurface: role("on_surface", "#e4e1e9")
     readonly property color inkSurfaceVariant: role("on_surface_variant", "#c6c5d0")
     readonly property color primary: role("primary", "#bac3ff")
@@ -493,6 +494,8 @@ ShellRoot {
                         color: root.surfaceHigh
                         Column {
                             id: dialog
+                            // the text about to be written to a file, all of it, to read before you say yes
+                            readonly property string body: root.confirmReq && root.confirmReq.body || ""
                             x: 24
                             y: 24
                             width: parent.width - 48
@@ -502,7 +505,7 @@ ShellRoot {
                                 role: "headlineSmall"
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
-                                text: "Allow this step?"
+                                text: dialog.body ? "Save this text?" : "Allow this step?"
                                 color: root.inkSurface
                             }
                             Txt {
@@ -514,13 +517,36 @@ ShellRoot {
                                 maximumLineCount: 6
                                 elide: Text.ElideRight
                             }
+                            Rectangle {
+                                visible: dialog.body !== ""
+                                width: parent.width
+                                height: Math.min(320, bodyText.implicitHeight + 24)
+                                radius: 12
+                                color: root.surfaceLowest
+                                Flickable {
+                                    anchors.fill: parent
+                                    anchors.margins: 12
+                                    contentHeight: bodyText.implicitHeight
+                                    clip: true
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    Txt {
+                                        id: bodyText
+                                        role: "bodyMedium"
+                                        width: parent.width
+                                        text: dialog.body
+                                        textFormat: Text.PlainText   // words from the screen: never markup
+                                        color: root.inkSurface
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                            }
                             Row {
                                 anchors.right: parent.right
                                 spacing: 8
                                 topPadding: 8      // supporting text to actions: 24
                                 Button { filled: false; label: "Cancel"; onClicked: root.answerConfirm(false) }
-                                Button { filled: false; label: "Allow all"; onClicked: root.answerConfirm(true, true) }  // the rest of this run
-                                Button { label: "Allow once"; onClicked: root.answerConfirm(true) }
+                                Button { visible: dialog.body === ""; filled: false; label: "Allow all"; onClicked: root.answerConfirm(true, true) }  // the rest of this run
+                                Button { label: dialog.body ? "Save" : "Allow once"; onClicked: root.answerConfirm(true) }
                             }
                         }
                     }

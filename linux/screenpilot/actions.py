@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field
 
 KINDS = ("screenshot", "move", "click", "double_click", "right_click", "middle_click", "drag",
-         "scroll", "type", "key", "focus", "zoom", "wait", "done", "tool", "press", "fill")
+         "scroll", "type", "key", "focus", "zoom", "wait", "done", "tool", "press", "fill", "read", "save")
 MAX_BATCH = 6  # actions in one plan (a model asked for a few, not a script)
 
 
@@ -19,9 +19,10 @@ class Action:
     button: str = "left"
     dx: int = 0                     # scroll notches, positive = right / down
     dy: int = 0
-    text: str = ""                  # type: what to type; done: the answer
+    text: str = ""                  # type: what to type; done: the answer; read: which text
     keys: str = ""                  # key: a combo like "ctrl+shift+t"
-    target: str = ""                # focus: a window or workspace; tool: the command; press, fill: a control's number
+    target: str = ""                # focus: a window or workspace; tool: the command; press, fill: a control's
+                                    # number; save: the file
     label: str = ""                 # press, fill: that control's name, for the question and the log
     reason: str = ""                # the model's own words, for the log and the overlay
 
@@ -44,6 +45,7 @@ _CLICKS = {"left_click": "click", "right_click": "right_click", "middle_click": 
 
 
 CONTROL_TOOLS = {"press_control": "press", "fill_control": "fill"}
+TEXT_TOOLS = {"read_text": "read", "save_text": "save"}
 
 
 def from_claude(name: str, inp: dict, toolset=True) -> Action:
@@ -51,6 +53,8 @@ def from_claude(name: str, inp: dict, toolset=True) -> Action:
     with toolset=False one of the shell's commands."""
     if not toolset and name in CONTROL_TOOLS:
         return Action(CONTROL_TOOLS[name], target=str(inp["control"]), text=str(inp.get("text", "")))
+    if not toolset and name in TEXT_TOOLS:
+        return Action(TEXT_TOOLS[name], text=str(inp.get("what", "")), target=str(inp.get("file", "")))
     if not toolset:
         return Action("tool", target=name, text=json.dumps(inp))
     xy = inp.get("coordinate") or [None, None]
@@ -129,6 +133,10 @@ def _action(obj, size, commands=(), reason="", closer=None):
         return Action("type", text=str(obj["text"]), reason=reason)
     if kind in ("press", "fill"):
         return Action(kind, target=str(obj["control"]), text=str(obj["text"]) if kind == "fill" else "", reason=reason)
+    if kind == "read":
+        return Action("read", text=str(obj.get("text", "")), reason=reason)
+    if kind == "save":
+        return Action("save", target=str(obj["file"]), reason=reason)
     if kind == "key":
         return Action("key", keys=str(obj["keys"]), reason=reason)
     if kind == "focus":

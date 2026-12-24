@@ -83,12 +83,32 @@ the screen changed. Fields marked as passwords are never read, listed or filled,
 control whose name has "password" in it. Buttons that say delete, send, pay, install, allow, sign
 in and the like ask first.
 
-GTK 4 and Qt 6 apps work. Firefox and Chromium should offer theirs once asked, which the service
-does when it starts (an app that was open before may need opening again); not tested. Terminals and
+GTK 4 and Qt 6 apps work. Apps built on Chromium (Electron ones too: VSCodium, most chat apps) offer
+theirs only when started with `--force-renderer-accessibility`; tried in Chromium itself. Firefox
+should once asked, which the service does when it starts; not tested. Terminals and
 most games offer nothing: the screenshot is used there. `freehand controls` shows what it finds.
 
 Not carried over from the Mac: the Laya model and Apple Vision (they run on a Mac only; the vision
 model does both jobs here), and the app's own window (the overlay's prompt is used).
+
+## Taking text from one app to a file
+
+"Copy my notes from WhatsApp to todo.txt" is three steps for the model, and it never holds the text
+itself:
+
+- **read** copies the text it names from the focused window and keeps it, whole. The picture is cut
+  from the screen's own resolution; where the app gives its words (see above), the spelling comes
+  from there. It scrolls and reads again for more, and lines it already has are kept once.
+- **save** adds everything to the end of a file, **after showing you the text and the file**. It asks
+  every time, even with `confirm` on never or after "Allow all".
+
+It only ever adds, and only to notes (.txt .md .org .rst .csv) that are visible in your home folder.
+The file as it was goes to `~/.local/state/screenpilot/backups`. The original is never deleted. Text
+that was read but not saved is given with the answer, and is in the run's folder (`text.txt`).
+
+Limits: only text that shows can be read, so a long chat takes a scroll and a read per screen, up to
+`maxSteps` (30). How exact it is without the app's own words depends on the model: read it before you
+press Save. If the file is open in an editor with unsaved changes, save those first.
 
 ## STOP
 

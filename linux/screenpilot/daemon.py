@@ -233,6 +233,17 @@ class Daemon:
         self.seen = {str(c.id): c for c in found}
         return found
 
+    async def window_text(self) -> str:
+        """The focused window's own words, as its app gives them; "" when it gives none."""
+        if not await self.controls() or self.a11y is None:  # (that one knows the blocklist)
+            return ""
+        try:
+            w = await self.focused_app()
+            return await self.a11y.words(w["pid"], w.get("title", ""))
+        except Exception as e:
+            log("can't read the window's text:", str(e) or type(e).__name__)
+            return ""
+
     async def _control(self, action, shot, sandboxed):
         """Presses or fills one of the controls of the last look, if it is still what was seen."""
         from . import controls
@@ -490,19 +501,20 @@ class Daemon:
                 else:
                     w.write(line)
 
-    async def confirm(self, question):
+    async def confirm(self, question, body=None):
         """Yes or No from the overlay's confirm box (a rect the AI can't click). Nobody to ask,
-        or no answer in two minutes, is no. After "Allow all", yes for the rest of the run."""
-        if self.allow_all:
+        or no answer in two minutes, is no. After "Allow all", yes for the rest of the run, but
+        never for a question with a body: text that is about to be written, for you to read."""
+        if self.allow_all and body is None:
             return True
         if not self.listeners:
             return False
         self.confirm_id += 1
         cid = self.confirm_id
         self.confirms[cid] = asyncio.get_running_loop().create_future()
-        self.broadcast({"type": "confirm", "id": cid, "question": question})
+        self.broadcast({"type": "confirm", "id": cid, "question": question, "body": body or ""})
         try:
-            return await asyncio.wait_for(self.confirms[cid], 120)
+            return await asyncio.wait_for(self.confirms[cid], 120 if body is None else 600)
         except TimeoutError:
             return False
         finally:
