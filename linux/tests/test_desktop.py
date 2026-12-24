@@ -6,6 +6,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import contextlib
 
@@ -40,6 +41,11 @@ FAKE_TOOLS = textwrap.dedent('''\
 class DesktopTest(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         private_runtime(self)
+        # a CI machine can itself be a systemd service: the commands run here as in a terminal
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("INVOCATION_ID", None)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         d = Path(tmp.name) / "scripts"
