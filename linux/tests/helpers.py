@@ -4,9 +4,9 @@ import asyncio
 import os
 import tempfile
 
-from screenpilot import config, daemon
-from screenpilot.capture import Shot
-from screenpilot.geometry import Frame
+from freehand import config, daemon
+from freehand.capture import Shot
+from freehand.geometry import Frame
 
 
 def private_runtime(test):

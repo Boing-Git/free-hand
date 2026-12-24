@@ -3,7 +3,7 @@ import json
 import time
 import unittest
 
-from screenpilot import cli, config
+from freehand import cli, config
 from helpers import make_daemon, private_runtime
 
 

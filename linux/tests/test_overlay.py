@@ -2,7 +2,7 @@ import asyncio
 import json
 import unittest
 
-from screenpilot import config
+from freehand import config
 from helpers import make_daemon, private_runtime
 
 

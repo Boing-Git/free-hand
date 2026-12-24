@@ -4,10 +4,10 @@ import unittest
 
 from PIL import Image
 
-from screenpilot import config
-from screenpilot.actions import Action, Plan
-from screenpilot.capture import Shot
-from screenpilot.geometry import Frame
+from freehand import config
+from freehand.actions import Action, Plan
+from freehand.capture import Shot
+from freehand.geometry import Frame
 from helpers import FakeDaemon, private_runtime
 from test_keymap import Recorder
 

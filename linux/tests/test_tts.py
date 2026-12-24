@@ -1,7 +1,7 @@
 import asyncio
 import unittest
 
-from screenpilot.tts import Piper, speakable
+from freehand.tts import Piper, speakable
 
 
 class SpeakableTest(unittest.TestCase):
@@ -50,7 +50,7 @@ class QueueTest(unittest.IsolatedAsyncioTestCase):
 class SayCommandTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         from helpers import make_daemon, private_runtime
-        from screenpilot import config
+        from freehand import config
         private_runtime(self)
         self.d = make_daemon()
         self.server = await self.d.serve_on(config.socket_path())

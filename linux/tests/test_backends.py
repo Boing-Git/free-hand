@@ -6,11 +6,11 @@ import httpx
 
 from PIL import Image
 
-from screenpilot import backends, config
-from screenpilot.actions import Action
-from screenpilot.agent import Obs
-from screenpilot.capture import Shot
-from screenpilot.geometry import Frame
+from freehand import backends, config
+from freehand.actions import Action
+from freehand.agent import Obs
+from freehand.capture import Shot
+from freehand.geometry import Frame
 
 SHOT = Shot(b"\x89PNG fake", Frame(0, 0, 1920, 1080, 1000, 800))
 
@@ -115,7 +115,7 @@ class ClaudeTest(unittest.IsolatedAsyncioTestCase):
         import os
         from unittest import mock
         with mock.patch.dict(os.environ, {"HOME": "/nonexistent", "XDG_CONFIG_HOME": "/nonexistent"}, clear=True):
-            with self.assertRaisesRegex(RuntimeError, "screenpilot/env"):
+            with self.assertRaisesRegex(RuntimeError, "freehand/env"):
                 backends.Claude(dict(config.DEFAULTS, dotfiles="/nonexistent"))
 
     async def test_a_shell_command_comes_back_without_toolset_name(self):

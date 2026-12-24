@@ -2,9 +2,9 @@
 import asyncio
 import unittest
 
-from screenpilot import literal, safety
-from screenpilot.actions import Action
-from screenpilot.controls import Control
+from freehand import literal, safety
+from freehand.actions import Action
+from freehand.controls import Control
 from helpers import private_runtime
 from test_act import ActDaemon, Scripted
 

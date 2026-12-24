@@ -3,10 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from screenpilot import safety
-from screenpilot.actions import Action
-from screenpilot.capture import Shot
-from screenpilot.geometry import Frame
+from freehand import safety
+from freehand.actions import Action
+from freehand.capture import Shot
+from freehand.geometry import Frame
 
 CTX = json.dumps({"active": {"class": "foot", "title": "~"}})
 SHOT = Shot(b"png", Frame(0, 0, 10, 10, 10, 10))

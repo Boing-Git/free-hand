@@ -2,7 +2,7 @@
 
 > **This copy adds Linux.** It is [ziyu/free-hand](https://github.com/ziyu/free-hand) with a second
 > version for Linux and Hyprland in [`linux/`](linux/README.md), where Free Hand's control of apps by
-> name is joined with screenpilot (an AI that sees the screen, with its own cursor and a STOP key).
+> name is joined with an AI that sees the screen, with its own cursor and a STOP key.
 > The Mac app is as ziyu made it; the rest of this page is about the Mac app. Not an official release.
 
 **A helping hand. Not a cloud.**

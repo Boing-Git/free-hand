@@ -1,10 +1,10 @@
-// screenpilot's overlay: a Quickshell instance of its own, started and kept running by
-// screenpilotd (qs -p <this folder>), so it works with whichever shell is up. M3 Expressive to the
+// freehand's overlay: a Quickshell instance of its own, started and kept running by
+// freehandd (qs -p <this folder>), so it works with whichever shell is up. M3 Expressive to the
 // token (docs/design-language): sizes, corners, type, state layers, elevation and springs
 // come from its token tables.
 //   STOP     top-right while the AI thinks, acts or waits: an error-coloured medium extended FAB
 //            holding M3E's morphing loading indicator while the AI works. A click runs
-//            `screenpilot stop` as its own process, so it works even if the daemon is stuck.
+//            `freehand stop` as its own process, so it works even if the daemon is stuck.
 //            Stopped, it turns into Resume with the resume shortcut as bound, for a few seconds
 //            and again whenever you ask while stopped
 //   step     under STOP: what the AI is doing now, in its own words
@@ -12,7 +12,7 @@
 //   answer   a card with how the last run ended (hovering keeps it, × closes it)
 //   AI cursor  shared mode: the theme's tertiary arrow with an AI chip; where it lands, a ring
 //            blooms: the spot the AI is about to act on
-//   prompt   an M3E search bar (`screenpilot prompt ask|act`, the keybinds); Tab switches Ask / Do
+//   prompt   an M3E search bar (`freehand prompt ask|act`, the keybinds); Tab switches Ask / Do
 // Colours are the shells' own M3 roles, read from the current matugen theme (quickTheme.qml) and
 // followed live. The daemon paints over the rects reported here (STOP, the step, the dialog) in
 // every screenshot, hides the AI cursor while it takes one, and refuses AI clicks inside them.
@@ -52,7 +52,7 @@ ShellRoot {
         .replace(/SHIFT/g, "⇧").replace(/ALT/g, "Alt").replace(/Escape/g, "Esc").replace(/ \+ /g, " ")
     readonly property bool active: phase === "thinking" || phase === "acting" || phase === "paused"
     readonly property bool working: phase === "thinking" || phase === "acting"
-    readonly property string cli: Quickshell.env("SCREENPILOT_CLI") || "screenpilot"
+    readonly property string cli: Quickshell.env("FREEHAND_CLI") || "freehand"
 
     // ── M3E tokens (docs/design-language/src/tokens/defaults), in px ──
     readonly property int margin: 16
@@ -206,7 +206,7 @@ ShellRoot {
 
     Socket {
         id: sock
-        path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/screenpilot.sock"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "") + "/freehand.sock"
         connected: true
         onConnectedChanged: if (connected) { root.send({ cmd: "subscribe" }); rectsTimer.restart() }
         parser: SplitParser { onRead: line => { try { root.handle(JSON.parse(line)) } catch (e) {} } }
@@ -331,7 +331,7 @@ ShellRoot {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "screenpilot-stop"
+            WlrLayershell.namespace: "freehand-stop"
             mask: Region { item: column }
 
             // this screen's no-go areas, in layout pixels: STOP always (it may be about to show),
@@ -608,7 +608,7 @@ ShellRoot {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "screenpilot-cursor"
+            WlrLayershell.namespace: "freehand-cursor"
             mask: Region {}
 
             Item {
@@ -674,7 +674,7 @@ ShellRoot {
                     width: 38
                     height: 38
                     readonly property string kind: root.mascotKind
-                    readonly property string dots: Quickshell.env("SCREENPILOT_DOTFILES") || ""
+                    readonly property string dots: Quickshell.env("FREEHAND_DOTFILES") || ""
                     onKindChanged: load()
                     Component.onCompleted: load()
                     function load() {
@@ -734,7 +734,7 @@ ShellRoot {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "screenpilot-prompt"
+        WlrLayershell.namespace: "freehand-prompt"
         WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         onOpenChanged: if (open) promptInput.forceActiveFocus()
 

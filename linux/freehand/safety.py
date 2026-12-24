@@ -87,7 +87,7 @@ def question(action, context, policy, first) -> str | None:
 
 
 class RunLog:
-    """~/.local/state/screenpilot/runs/<time>/: goal.txt, actions.jsonl (a line per step), one PNG per step."""
+    """~/.local/state/freehand/runs/<time>/: goal.txt, actions.jsonl (a line per step), one PNG per step."""
 
     def __init__(self, root, goal, keep=20):
         root.mkdir(parents=True, exist_ok=True)

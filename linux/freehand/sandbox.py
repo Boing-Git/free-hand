@@ -1,9 +1,9 @@
-"""The AI's own desktop: a nested sway in a window on Hyprland's special workspace "screenpilot"
+"""The AI's own desktop: a nested sway in a window on Hyprland's special workspace "freehand"
 (hyprland.lua's window rule puts it there, and keeps it drawing while hidden: without that,
 screenshots of it hang). It has its own seat, cursor and keyboard focus; the AI's input goes to
 its socket, never to the user's session. STOP halts the AI, not the sandbox: its apps stay.
 
-Its apps get a home of their own (~/.local/state/screenpilot/sandbox-home, kept between runs so a
+Its apps get a home of their own (~/.local/state/freehand/sandbox-home, kept between runs so a
 login inside stays) and a private D-Bus session: they start fresh instead of restoring the
 user's session or handing the request to an app already running on the user's desktop (seen:
 a text editor started inside restored the user's open files). It is a separate desktop, not a
@@ -18,7 +18,7 @@ import subprocess
 
 from . import config, proc
 
-CONFIG = """# screenpilot's sandbox: the AI's own desktop
+CONFIG = """# freehand's sandbox: the AI's own desktop
 output * bg #1d2733 solid_color
 exec sh -c 'echo "$WAYLAND_DISPLAY" > {dir}/display'
 """
@@ -26,7 +26,7 @@ exec sh -c 'echo "$WAYLAND_DISPLAY" > {dir}/display'
 
 class Sandbox:
     def __init__(self):
-        self.dir = config.runtime_dir() / "screenpilot-sandbox"
+        self.dir = config.runtime_dir() / "freehand-sandbox"
         self.proc = None
         self.display = None
 

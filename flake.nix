@@ -8,7 +8,7 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in
     {
-      # services.screenpilot (linux/README.md)
+      # services.freehand (linux/README.md)
       nixosModules.default = import ./linux/module.nix;
       packages.x86_64-linux.default = pkgs.callPackage ./linux/package.nix { };
       devShells.x86_64-linux.default = pkgs.mkShell {

@@ -105,7 +105,7 @@ async def binds():
 
 
 async def keys_of(name):
-    """One shortcut's keys as bound now (ScreenpilotResumeBind -> "CTRL + SHIFT + Escape"), or ""."""
+    """One shortcut's keys as bound now (FreehandResumeBind -> "CTRL + SHIFT + Escape"), or ""."""
     return next((", ".join(b["resolved"]) for b in await binds() if b.get("key") == name), "")
 
 

@@ -10,10 +10,10 @@ from unittest import mock
 
 import contextlib
 
-from screenpilot import config, desktop, safety
-from screenpilot.capture import Shot
-from screenpilot.geometry import Frame
-from screenpilot.actions import Action, from_claude, plan_from_json
+from freehand import config, desktop, safety
+from freehand.capture import Shot
+from freehand.geometry import Frame
+from freehand.actions import Action, from_claude, plan_from_json
 from helpers import FakeDaemon, private_runtime
 from test_keymap import Recorder
 
@@ -216,7 +216,7 @@ class DesktopTest(unittest.IsolatedAsyncioTestCase):
         d.user_pointer, d.run_started, d.last_user_input = {"x": 640, "y": 400}, 10.0, 0.0
         d.cursor_shown, events = True, []   # a run that ended on an action: its cursor goes too
         d.broadcast = events.append
-        with mock.patch("screenpilot.shared.dispatch") as dispatch:
+        with mock.patch("freehand.shared.dispatch") as dispatch:
             await d.finish_act()
             await d.finish_act()                             # once only
         dispatch.assert_called_once_with("hl.dsp.cursor.move({ x = 640, y = 400 })")

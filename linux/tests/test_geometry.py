@@ -1,6 +1,6 @@
 import unittest
 
-from screenpilot.geometry import Frame, fit, fit_pixels, logical_size, share
+from freehand.geometry import Frame, fit, fit_pixels, logical_size, share
 
 
 class GeometryTest(unittest.TestCase):

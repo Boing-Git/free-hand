@@ -74,7 +74,7 @@ def from_claude(name: str, inp: dict, toolset=True) -> Action:
         return Action("key", keys=" ".join([inp["text"]] * int(inp.get("repeat", 1))))
     if name in ("wait", "screenshot"):
         return Action(name)
-    raise ValueError(f"screenpilot doesn't do the computer action {name!r}")
+    raise ValueError(f"freehand doesn't do the computer action {name!r}")
 
 
 def _number(v):

@@ -336,7 +336,7 @@ class WaylandInput(Input):
 
     def _keymap(self, keysyms):
         data = keymap_text(keysyms).encode() + b"\0"
-        fd = os.memfd_create("screenpilot-keymap")
+        fd = os.memfd_create("freehand-keymap")
         try:
             os.write(fd, data)
             self._send(self.kbd, 0, struct.pack("<II", 1, len(data)), fds=[fd])  # format xkb_v1

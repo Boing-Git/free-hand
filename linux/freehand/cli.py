@@ -1,4 +1,4 @@
-"""freehand (or screenpilot, the same command): the command line for the screen AI.
+"""freehand: the command line for the screen AI.
 
     freehand ask "what do I do here?"     answer about the screen (printed and spoken)
     freehand act "open a terminal"        let the AI do it
@@ -22,7 +22,7 @@ import time
 
 from . import config
 
-SERVICE = "screenpilot.service"
+SERVICE = "freehand.service"
 
 
 def request(obj, *, timeout=None, follow=False):
@@ -39,7 +39,7 @@ def request(obj, *, timeout=None, follow=False):
                     print(event.get("text") or event.get("state"), file=sys.stderr, flush=True)
                 continue
             return event
-    raise ConnectionError("screenpilotd closed the connection")
+    raise ConnectionError("freehandd closed the connection")
 
 
 def stop_escalation(*, kill=os.kill, run=subprocess.run, wait=0.15) -> str:
@@ -70,7 +70,7 @@ def stop_escalation(*, kill=os.kill, run=subprocess.run, wait=0.15) -> str:
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog=os.path.basename(sys.argv[0]) or "screenpilot", description=__doc__,
+    p = argparse.ArgumentParser(prog=os.path.basename(sys.argv[0]) or "freehand", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     ask = sub.add_parser("ask")
@@ -123,10 +123,10 @@ def main(argv=None):
     try:
         event = request(req, follow=a.cmd in ("ask", "act"))
     except OSError as e:
-        print(f"screenpilot: can't reach screenpilotd ({e}). Is the service running?", file=sys.stderr)
+        print(f"freehand: can't reach freehandd ({e}). Is the service running?", file=sys.stderr)
         return 1
     if event.get("type") == "error":
-        print("screenpilot: " + event.get("text", "failed"), file=sys.stderr)
+        print("freehand: " + event.get("text", "failed"), file=sys.stderr)
         return 1
     if a.cmd == "status":
         print(event["state"] + (f" ({event['reason']})" if event.get("reason") else "")

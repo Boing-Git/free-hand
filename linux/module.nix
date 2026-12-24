@@ -1,14 +1,14 @@
-# services.screenpilot: Free Hand on Linux, the daemon as a user service, its settings, and what it needs.
+# services.freehand: Free Hand on Linux, the daemon as a user service, its settings, and what it needs.
 #
 #   modules = [ inputs.free-hand.nixosModules.default ];
-#   services.screenpilot = { enable = true; user = "you"; };
+#   services.freehand = { enable = true; user = "you"; };
 #
 # The keys (STOP is Super + Escape) are Hyprland's, in your Hyprland config (hyprland.lua here has them) like every other
 # shortcut (the settings app changes them), not here. "Screen AI model" in Settings → All shells
 # changes the backend at runtime; `backend` below is only where it starts.
 { config, lib, pkgs, ... }:
 let
-  cfg = config.services.screenpilot;
+  cfg = config.services.freehand;
   inherit (lib) mkOption mkEnableOption mkIf types;
 
   lessac = pkgs.linkFarm "piper-voice-en_US-lessac-medium" [
@@ -31,12 +31,12 @@ let
   };
 in
 {
-  options.services.screenpilot = {
-    enable = mkEnableOption "screenpilot, the screen-aware assistant (ASK, ACT, speech, STOP)";
+  options.services.freehand = {
+    enable = mkEnableOption "Free Hand, the screen AI (ASK, ACT, speech, STOP)";
     package = mkOption {
       type = types.package;
       default = pkgs.callPackage ./package.nix { };
-      description = "The screenpilot package.";
+      description = "The freehand package.";
     };
     user = mkOption {
       type = types.nullOr types.str;
@@ -90,7 +90,7 @@ in
     stopOnClientDisconnect = mkOption { type = types.bool; default = false; description = "The client that started a run going away is STOP."; };
     envFile = mkOption {
       type = types.str;
-      default = "%h/.config/screenpilot/env";
+      default = "%h/.config/freehand/env";
       description = "Read by the service (ANTHROPIC_API_KEY=...). Never in the repo.";
     };
   };
@@ -101,18 +101,18 @@ in
     services.gnome.at-spi2-core.enable = mkIf cfg.controls (lib.mkDefault true);
     users.users = mkIf (cfg.user != null) { ${cfg.user}.extraGroups = [ "input" ]; };
 
-    systemd.user.services.screenpilot = {
-      description = "screenpilot, the screen-aware assistant";
+    systemd.user.services.freehand = {
+      description = "Free Hand, the screen AI";
       wantedBy = [ "graphical-session.target" ];
       partOf = [ "graphical-session.target" ];
       after = [ "graphical-session.target" ];
       path = [ "/run/current-system/sw" ];  # hyprctl, qs
-      environment.SCREENPILOT_CONFIG = toString (pkgs.writeText "screenpilot.json" (builtins.toJSON settings));
+      environment.FREEHAND_CONFIG = toString (pkgs.writeText "freehand.json" (builtins.toJSON settings));
       serviceConfig = {
-        ExecStart = "${cfg.package}/bin/screenpilotd";
+        ExecStart = "${cfg.package}/bin/freehandd";
         EnvironmentFile = "-${cfg.envFile}";
         Restart = "on-failure";
-        KillMode = "control-group";  # `screenpilot stop`'s last resort kills it all: sandbox, overlay, speech
+        KillMode = "control-group";  # `freehand stop`'s last resort kills it all: sandbox, overlay, speech
       };
     };
   };

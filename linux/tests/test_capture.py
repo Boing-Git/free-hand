@@ -6,8 +6,8 @@ from unittest import mock
 
 from PIL import Image
 
-from screenpilot import capture, config, context, daemon
-from screenpilot.geometry import Frame
+from freehand import capture, config, context, daemon
+from freehand.geometry import Frame
 
 MONITORS = [{"name": "DP-1", "x": 0, "y": 0, "width": 1920, "height": 1080, "scale": 1, "transform": 0,
              "focused": True, "activeWorkspace": {"id": 1, "name": "1"},

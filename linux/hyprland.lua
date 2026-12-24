@@ -12,20 +12,20 @@ hl.bind("SUPER + SHIFT + Escape", hl.dsp.exec_cmd("freehand resume"),
 hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("freehand prompt ask"), { description = "Ask the AI about the screen" })
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("freehand prompt act"), { description = "Let the AI act on the screen" })
 hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("freehand say --selection"), { description = "Read the selection aloud" })
-hl.bind("SUPER + SHIFT + W", hl.dsp.workspace.toggle_special("screenpilot"), { description = "Show the screen AI's desktop" })
+hl.bind("SUPER + SHIFT + W", hl.dsp.workspace.toggle_special("freehand"), { description = "Show the screen AI's desktop" })
 
 -- The AI's cursor is hidden for each screenshot: without a fade-out, or it is still in the picture
 hl.layer_rule({
-    name = "screenpilot-cursor",
-    match = { namespace = "^screenpilot-cursor$" },
+    name = "freehand-cursor",
+    match = { namespace = "^freehand-cursor$" },
     no_anim = true,
 })
 
 -- The sandbox (a nested sway; its window's class is wlroots) lives in its own special
 -- workspace and keeps drawing while hidden, or the AI's screenshots of it would hang
 hl.window_rule({
-    name = "screenpilot-sandbox",
+    name = "freehand-sandbox",
     match = { class = "^wlroots$" },
-    workspace = "special:screenpilot silent",
+    workspace = "special:freehand silent",
     render_unfocused = true,
 })

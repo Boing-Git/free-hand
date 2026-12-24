@@ -1,4 +1,4 @@
-"""screenpilotd: one asyncio process behind a Unix socket ($XDG_RUNTIME_DIR/screenpilot.sock).
+"""freehandd: one asyncio process behind a Unix socket ($XDG_RUNTIME_DIR/freehand.sock).
 
 Protocol: one JSON object per line. Requests carry "cmd"; replies and pushed events carry "type".
     {"cmd": "status"}                      -> {"type": "status", "state": ..., ...}
@@ -37,12 +37,12 @@ OPENERS = ("app_open", "open_path", "settings_open", "automation_run")
 
 
 def log(*args):
-    print("screenpilotd:", *args, file=sys.stderr, flush=True)
+    print("freehandd:", *args, file=sys.stderr, flush=True)
 
 
 def overlay_dir() -> Path:
     """The overlay's Quickshell config: the package's share dir, or the source tree's."""
-    return Path(os.environ.get("SCREENPILOT_OVERLAY") or Path(__file__).resolve().parent.parent / "overlay")
+    return Path(os.environ.get("FREEHAND_OVERLAY") or Path(__file__).resolve().parent.parent / "overlay")
 
 
 class Daemon:
@@ -489,7 +489,7 @@ class Daemon:
         """At start and whenever a halted daemon is asked for something: what the overlay and the
         errors name as the way back."""
         from . import desktop
-        self.resume_keys = await desktop.keys_of("ScreenpilotResumeBind") or self.resume_keys
+        self.resume_keys = await desktop.keys_of("FreehandResumeBind") or self.resume_keys
 
     def broadcast(self, event):
         """To the overlay (listeners) and to the client following a run (subscribers)."""
@@ -583,7 +583,7 @@ class Daemon:
     # ── runs ──
     def start(self, kind, text, capture_mode="monitor"):
         if self.state == "halted":
-            raise RuntimeError("halted: run `screenpilot resume` first")
+            raise RuntimeError("halted: run `freehand resume` first")
         if self.task and not self.task.done():
             raise RuntimeError("busy: another request is running")
         self.capture_mode = capture_mode if kind == "ask" else "monitor"  # ACT sees the whole screen
@@ -685,7 +685,7 @@ class Daemon:
             if self.state == "halted":  # said on the overlay too: a keybind has no terminal
                 await self.read_resume_keys()
                 why = {"type": "error", "resumeKeys": self.resume_keys,
-                       "text": f"Stopped: {self.resume_keys or '`screenpilot resume`'}, or Resume above, carries on."}
+                       "text": f"Stopped: {self.resume_keys or '`freehand resume`'}, or Resume above, carries on."}
                 self.broadcast(why)
                 return send(why)
             if self.task and not self.task.done():
@@ -704,7 +704,7 @@ class Daemon:
         elif cmd == "say":
             text = str(req.get("text", "")).strip()
             if not self.tts:
-                return send({"type": "error", "text": "no voice set (services.screenpilot.voice)"})
+                return send({"type": "error", "text": "no voice set (services.freehand.voice)"})
             if not text:
                 return send({"type": "error", "text": "say what? Give it some words (or select some text)."})
             self.tts.say(text)
@@ -739,11 +739,11 @@ class Daemon:
             await self.sandbox.stop()
             return "the sandbox is closed"
         if action == "show":
-            await proc.run(["hyprctl", "dispatch", 'hl.dsp.workspace.toggle_special("screenpilot")'], timeout=5)
+            await proc.run(["hyprctl", "dispatch", 'hl.dsp.workspace.toggle_special("freehand")'], timeout=5)
             return "ok"
         if action == "run":
             if not command:
-                raise RuntimeError("run what? e.g. screenpilot sandbox run foot")
+                raise RuntimeError("run what? e.g. freehand sandbox run foot")
             await self.sandbox.start()
             await self.sandbox.run([str(c) for c in command])
             return f"started {command[0]} in the sandbox"
@@ -791,8 +791,8 @@ class Daemon:
         """The overlay (STOP button, status, AI cursor; a separate Quickshell instance) runs as
         long as the daemon does. Losing it during a run is STOP: its button is gone."""
         env = {k: v for k, v in os.environ.items() if k != "QML_IMPORT_PATH"}
-        env.setdefault("SCREENPILOT_CLI", shutil.which("screenpilot") or "screenpilot")
-        env.setdefault("SCREENPILOT_DOTFILES", os.path.expanduser(self.cfg["dotfiles"]))  # the shells' mascot
+        env.setdefault("FREEHAND_CLI", shutil.which("freehand") or "freehand")
+        env.setdefault("FREEHAND_DOTFILES", os.path.expanduser(self.cfg["dotfiles"]))  # the shells' mascot
         while True:
             self.overlay = await asyncio.create_subprocess_exec(*self.overlay_cmd, env=env,
                                                                 stdin=subprocess.DEVNULL)

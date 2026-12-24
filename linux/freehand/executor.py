@@ -1,7 +1,7 @@
 """Runs one Action: checks it, maps its screenshot pixels to the desktop, and drives the input.
 
 Refused (nothing is sent): a point outside the screenshot the model saw, a pointer action on or
-near screenpilot's own STOP button (or confirm box), a key the input can't type.
+near freehand's own STOP button (or confirm box), a key the input can't type.
 """
 import asyncio
 
@@ -29,7 +29,7 @@ async def execute(action, shot, inp, *, protected=(), on_point=None) -> str:
             raise Refused(f"({px}, {py}) is outside the {w}x{h} screenshot")
         x, y = shot.frame.to_layout(px, py)
         if any(_inside(r, x, y) for r in protected):
-            raise Refused("that is screenpilot's own STOP button: the AI never touches it")
+            raise Refused("that is freehand's own STOP button: the AI never touches it")
         return x, y
 
     async def go(px, py):

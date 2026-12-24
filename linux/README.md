@@ -1,9 +1,9 @@
 # Free Hand on Linux
 
 For **Hyprland** (0.57+, Lua config). It joins [Free Hand](../README.md)'s way of using apps by
-their own controls with **screenpilot**, which sees the screen, has its own cursor, and has a STOP
-the AI can't get around. The commands are `freehand` and `screenpilot`: the same program. The
-service, its settings and its folders keep the name `screenpilot`.
+their own controls with a part that sees the screen, has its own cursor, and has a STOP
+the AI can't get around. The command, the service, its
+settings and its folders are all called `freehand`.
 
 An AI that can **see** your screen (ASK: "what do I do here?"), **act** on it (ACT: clicks, keys,
 typing), **speak** its answers, acts with **its own cursor**, and stops the instant you say so.
@@ -34,14 +34,14 @@ any of them.
    inputs.free-hand.url = "github:Boing-Git/free-hand";
    # in modules:
    inputs.free-hand.nixosModules.default
-   { services.screenpilot = { enable = true; user = "you"; }; }
+   { services.freehand = { enable = true; user = "you"; }; }
    ```
-   then rebuild. (The dotfiles pass it on as `omniformis.nixosModules.screenpilot`.) The user service starts with the graphical
-   session (`systemctl --user status screenpilot`).
+   then rebuild. (The dotfiles pass it on as `omniformis.nixosModules.freehand`.) The user service starts with the graphical
+   session (`systemctl --user status freehand`).
 2. A model:
    - **local** (the default; nothing leaves this computer): `ollama pull qwen3-vl:8b` (about 6 GB).
-   - **Claude**: put `ANTHROPIC_API_KEY=sk-ant-...` in `~/.config/screenpilot/env`
-     (`chmod 600` it; it is never in the repo), `systemctl --user restart screenpilot`.
+   - **Claude**: put `ANTHROPIC_API_KEY=sk-ant-...` in `~/.config/freehand/env`
+     (`chmod 600` it; it is never in the repo), `systemctl --user restart freehand`.
    - **Magnitude**, for models bigger than the graphics card: a
      [Magnitude](https://docs.magnitude.dev) server on this computer with a model that takes images.
      The first such model is used unless `magnitudeModel` names one.
@@ -49,7 +49,7 @@ any of them.
    All shells → Screen AI model).
 4. Run `checklist.sh` once: it walks through every check only a person can make.
 
-Options (`services.screenpilot.*`): `mode` (shared | sandbox, where it starts; `screenpilot mode`
+Options (`services.freehand.*`): `mode` (shared | sandbox, where it starts; `freehand mode`
 switches), `backend`, `claudeModel` (claude-opus-5-5), `localModel`, `localUrl` (any
 OpenAI-compatible endpoint), `magnitudeModel`, `controls` (use apps by their controls), `voice` (a piper .onnx; null for silence), `confirm` (always | risky |
 never), `blocklist`, `stopOnUserInput`, `stopOnClientDisconnect`, `envFile`, `user`.
@@ -57,13 +57,13 @@ never), `blocklist`, `stopOnUserInput`, `stopOnClientDisconnect`, `envFile`, `us
 ## Commands
 
 ```
-screenpilot ask "what do I do here?" [--mode window|region]
-screenpilot act "open a terminal and type hello"
-screenpilot stop | resume | status
-screenpilot controls                     what the focused window offers by name
-screenpilot backend [local|magnitude|claude]       screenpilot mode [sandbox|shared]
-screenpilot say "text" | --selection     screenpilot shot [--mode window|region]
-screenpilot sandbox start|stop|show|run CMD...|shot
+freehand ask "what do I do here?" [--mode window|region]
+freehand act "open a terminal and type hello"
+freehand stop | resume | status
+freehand controls                     what the focused window offers by name
+freehand backend [local|magnitude|claude]       freehand mode [sandbox|shared]
+freehand say "text" | --selection     freehand shot [--mode window|region]
+freehand sandbox start|stop|show|run CMD...|shot
 ```
 
 ## Exact commands and controls (from Free Hand)
@@ -103,7 +103,7 @@ itself:
   even with `confirm` on never, unless you chose "Allow all" in this run.
 
 It only ever adds, and only to notes (.txt .md .org .rst .csv) that are visible in your home folder.
-The file as it was goes to `~/.local/state/screenpilot/backups`. The original is never deleted. Text
+The file as it was goes to `~/.local/state/freehand/backups`. The original is never deleted. Text
 that was read but not saved is given with the answer, and is in the run's folder (`text.txt`).
 
 Limits: only text that shows can be read, so a long chat takes a scroll and a read per screen, up to
@@ -116,8 +116,8 @@ Three ways in, each independent of the others:
 
 - **Super + Escape**, a Hyprland bind (focus, submaps and the lock don't matter).
 - **The red STOP button**, top-right while the AI thinks, acts or waits. A click runs
-  `screenpilot stop` as its own process.
-- **`screenpilot stop` doesn't trust the daemon**: the socket (an answer within 150 ms), then
+  `freehand stop` as its own process.
+- **`freehand stop` doesn't trust the daemon**: the socket (an answer within 150 ms), then
   SIGUSR1 (handled outside the daemon's event loop), then `systemctl --user kill --signal=KILL`
   of the whole service (sandbox, overlay and speech with it) and a restart.
 
@@ -161,21 +161,21 @@ a smaller frame, or a small one plus a crop, saves nothing: one frame of 1366x76
 
 ## Sandbox mode: the AI's own desktop
 
-A nested sway in a window on Hyprland's special workspace `screenpilot` (Super + Shift + W). It has
+A nested sway in a window on Hyprland's special workspace `freehand` (Super + Shift + W). It has
 its own seat, cursor and keyboard focus; the AI's input goes to its socket only, and your mouse
 and keyboard are never touched (checked: your cursor never moves during a sandbox run). Its apps
-get a home of their own (`~/.local/state/screenpilot/sandbox-home`, kept, so a login inside
+get a home of their own (`~/.local/state/freehand/sandbox-home`, kept, so a login inside
 stays) and a private D-Bus session.
 
 Limits:
 - **It is a separate desktop, not a security boundary.** Apps in it run as you and can reach any
   of your files by path. Use a VM for anything you wouldn't let a stranger do.
-- Only apps started inside it are in it (`screenpilot sandbox run firefox`); your open windows
+- Only apps started inside it are in it (`freehand sandbox run firefox`); your open windows
   aren't.
 - If you move your own pointer over the sandbox window, it drives the same sway cursor as the
   AI. Watch with your hands off it, or hide it.
 - One output, sized by Hyprland (the special workspace). NVIDIA needs sway's
-  `--unsupported-gpu`, which screenpilot passes.
+  `--unsupported-gpu`, which freehand passes.
 
 ## Shared mode (the default): the AI on your desktop
 
@@ -212,7 +212,7 @@ Limits:
   No answer within 2 minutes means no.
 - Nothing is done while the screen is locked (the running shell's `lock.isLocked`, checked at every
   action): the run stops there. A model shown the lock screen tries to type a password.
-- Every run is logged in `~/.local/state/screenpilot/runs/<time>/`: the goal, one JSON line per
+- Every run is logged in `~/.local/state/freehand/runs/<time>/`: the goal, one JSON line per
   step (the model's reply as it came, its actions, what each did, how long each part took, the
   screenshot path), the screenshots. The last 20 runs are kept.
 - Screenshots go only to the backend in use: Ollama on this machine, Magnitude on this machine, or Anthropic with Claude.
@@ -241,7 +241,7 @@ to hunting for an icon.
 ## Models
 
 - **Claude** (`claude-opus-5-5`) uses the computer toolset. Of its 17 actions, the ones
-  screenpilot can't carry out are switched off: zoom, triple click, mouse down/up, hold key and
+  freehand can't carry out are switched off: zoom, triple click, mouse down/up, hold key and
   cursor position. Its actions up to a screenshot are one batch; the results go back with the
   screen after them. Effort is low, medium after a failed step; its rules and tools are cached.
 - **Local**: any OpenAI-compatible vision model. It answers each step with a JSON plan

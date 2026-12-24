@@ -1,10 +1,10 @@
 import unittest
 
-from screenpilot.actions import Action
-from screenpilot.capture import Shot
-from screenpilot.executor import Refused, execute
-from screenpilot.geometry import Frame
-from screenpilot.wayland import keysym_for_char
+from freehand.actions import Action
+from freehand.capture import Shot
+from freehand.executor import Refused, execute
+from freehand.geometry import Frame
+from freehand.wayland import keysym_for_char
 from test_keymap import Recorder
 
 

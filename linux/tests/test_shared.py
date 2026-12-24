@@ -1,11 +1,11 @@
 import asyncio
 import unittest
 
-from screenpilot import shared
-from screenpilot.actions import Action
-from screenpilot.capture import Shot
-from screenpilot.executor import execute
-from screenpilot.geometry import Frame
+from freehand import shared
+from freehand.actions import Action
+from freehand.capture import Shot
+from freehand.executor import execute
+from freehand.geometry import Frame
 from helpers import make_daemon, private_runtime
 from test_keymap import Recorder
 

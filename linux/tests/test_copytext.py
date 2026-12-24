@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from screenpilot import copytext
-from screenpilot.actions import Action, plan_from_json
+from freehand import copytext
+from freehand.actions import Action, plan_from_json
 from helpers import private_runtime
 from test_act import ActDaemon, Scripted, batch
 

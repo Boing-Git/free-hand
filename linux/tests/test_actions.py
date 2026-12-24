@@ -1,7 +1,7 @@
 import unittest
 
-from screenpilot.actions import MAX_BATCH, Action, from_claude, plan_from_json
-from screenpilot.geometry import Frame
+from freehand.actions import MAX_BATCH, Action, from_claude, plan_from_json
+from freehand.geometry import Frame
 
 
 class FromClaudeTest(unittest.TestCase):
@@ -26,7 +26,7 @@ class FromClaudeTest(unittest.TestCase):
         self.assertEqual(from_claude("wait", {"duration": 2}), Action("wait"))
         self.assertEqual(from_claude("screenshot", {}), Action("screenshot"))
 
-    def test_members_screenpilot_switched_off_raise(self):
+    def test_members_freehand_switched_off_raise(self):
         for name in ("triple_click", "zoom", "hold_key", "left_mouse_down", "cursor_position", "bogus"):
             with self.assertRaises(ValueError, msg=name):
                 from_claude(name, {})

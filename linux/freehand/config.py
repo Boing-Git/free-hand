@@ -1,9 +1,9 @@
 """Settings and where things live.
 
-The NixOS module writes a JSON file and points SCREENPILOT_CONFIG at it; anything missing there
+The NixOS module writes a JSON file and points FREEHAND_CONFIG at it; anything missing there
 takes the default below. The settings changed at runtime, the backend (each shell's switch,
-`freehand backend local|magnitude|claude`) and the mode (`screenpilot mode sandbox|shared`), live in
-~/.local/state/screenpilot/settings.json and win.
+`freehand backend local|magnitude|claude`) and the mode (`freehand mode sandbox|shared`), live in
+~/.local/state/freehand/settings.json and win.
 Paths are computed on each call so tests can point XDG_* at a temp dir.
 """
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 
 BACKENDS = ("claude", "local", "magnitude")
 MODES = ("sandbox", "shared")
-RUNTIME = {"backend": BACKENDS, "mode": MODES}  # `screenpilot backend|mode <value>` (and each shell's switch)
+RUNTIME = {"backend": BACKENDS, "mode": MODES}  # `freehand backend|mode <value>` (and each shell's switch)
 
 DEFAULTS = {
     "mode": "shared",                   # shared (your desktop) | sandbox (its own)
@@ -49,21 +49,21 @@ def runtime_dir() -> Path:
 
 def state_dir() -> Path:
     base = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
-    d = Path(base) / "screenpilot"
+    d = Path(base) / "freehand"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def socket_path() -> Path:
-    return runtime_dir() / "screenpilot.sock"
+    return runtime_dir() / "freehand.sock"
 
 
 def halt_path() -> Path:
-    return runtime_dir() / "screenpilot.halted"
+    return runtime_dir() / "freehand.halted"
 
 
 def pid_path() -> Path:
-    return runtime_dir() / "screenpilot.pid"
+    return runtime_dir() / "freehand.pid"
 
 
 def _read_json(path) -> dict:
@@ -76,8 +76,8 @@ def _read_json(path) -> dict:
 
 def load() -> dict:
     cfg = dict(DEFAULTS)
-    if os.environ.get("SCREENPILOT_CONFIG"):
-        cfg.update({k: v for k, v in _read_json(os.environ["SCREENPILOT_CONFIG"]).items() if k in DEFAULTS})
+    if os.environ.get("FREEHAND_CONFIG"):
+        cfg.update({k: v for k, v in _read_json(os.environ["FREEHAND_CONFIG"]).items() if k in DEFAULTS})
     for key, value in _read_json(state_dir() / "settings.json").items():
         if value in RUNTIME.get(key, ()):
             cfg[key] = value

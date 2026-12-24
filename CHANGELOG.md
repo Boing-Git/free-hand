@@ -2,7 +2,7 @@
 
 ## Linux (this copy)
 
-- A version for Linux and Hyprland in `linux/`: screenpilot, with Free Hand's exact commands and its
+- A version for Linux and Hyprland in `linux/`: an AI that sees the screen, with Free Hand's exact commands and its
   control of apps by name on Linux's accessibility bus, and Magnitude as one of its engines.
 - Copying text from an app into a notes file: `read` and `save`.
 - `flake.nix`: the package and the NixOS module.

@@ -1,7 +1,7 @@
 import unittest
 
-from screenpilot import wayland
-from screenpilot.wayland import Halted, keymap_text, keysym_for_char, parse_combo
+from freehand import wayland
+from freehand.wayland import Halted, keymap_text, keysym_for_char, parse_combo
 
 
 class Recorder(wayland.Input):

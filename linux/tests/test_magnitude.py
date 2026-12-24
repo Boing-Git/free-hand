@@ -4,7 +4,7 @@ import unittest
 
 import httpx
 
-from screenpilot import backends, config
+from freehand import backends, config
 
 
 def model(name, *takes):

@@ -1,9 +1,9 @@
-# screenpilot: the daemon, the CLI, the overlay (share/screenpilot/overlay) and the tools they run.
+# freehand: the daemon, the CLI, the overlay (share/freehand/overlay) and the tools they run.
 # hyprctl and qs come from the system (the service's PATH has /run/current-system/sw/bin).
 { lib, python3Packages, grim, slurp, sway, piper-tts, pipewire, wl-clipboard, dbus }:
 
 python3Packages.buildPythonApplication {
-  pname = "screenpilot";
+  pname = "freehand";
   version = "0.1.0";
   pyproject = true;
   src = ./.;
@@ -19,17 +19,17 @@ python3Packages.buildPythonApplication {
   '';
 
   postInstall = ''
-    mkdir -p $out/share/screenpilot
-    cp -r overlay NOTICE ThirdParty $out/share/screenpilot/
+    mkdir -p $out/share/freehand
+    cp -r overlay NOTICE ThirdParty $out/share/freehand/
   '';
 
   makeWrapperArgs = [
     "--prefix" "PATH" ":" (lib.makeBinPath [ grim slurp sway piper-tts pipewire wl-clipboard dbus ])
-    "--set-default" "SCREENPILOT_OVERLAY" "${placeholder "out"}/share/screenpilot/overlay"
+    "--set-default" "FREEHAND_OVERLAY" "${placeholder "out"}/share/freehand/overlay"
   ];
 
   meta = {
     description = "A screen-aware assistant for Hyprland: it sees, acts, speaks, and STOP always wins";
-    mainProgram = "screenpilot";
+    mainProgram = "freehand";
   };
 }

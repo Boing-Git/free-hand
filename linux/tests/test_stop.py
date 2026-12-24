@@ -5,7 +5,7 @@ import sys
 import time
 import unittest
 
-from screenpilot import cli, config, proc
+from freehand import cli, config, proc
 from helpers import make_daemon, private_runtime
 
 
@@ -81,8 +81,8 @@ class EscalationTest(unittest.TestCase):
         layer = cli.stop_escalation(kill=lambda pid, sig: self.kills.append((pid, sig)), run=self.run_cmd)
         self.assertEqual(layer, "service")
         self.assertEqual(self.kills, [(424242, signal.SIGUSR1)])
-        self.assertEqual(self.runs, [["systemctl", "--user", "kill", "--signal=KILL", "screenpilot.service"],
-                                     ["systemctl", "--user", "restart", "screenpilot.service"]])
+        self.assertEqual(self.runs, [["systemctl", "--user", "kill", "--signal=KILL", "freehand.service"],
+                                     ["systemctl", "--user", "restart", "freehand.service"]])
         self.assertTrue(config.halt_path().exists())
 
     def test_signal_layer_counts_when_the_handler_writes_the_marker(self):

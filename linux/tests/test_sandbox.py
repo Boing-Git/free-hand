@@ -1,8 +1,8 @@
 import os
 import unittest
 
-from screenpilot import config
-from screenpilot.sandbox import Sandbox
+from freehand import config
+from freehand.sandbox import Sandbox
 from helpers import private_runtime
 
 
