@@ -1,5 +1,10 @@
 # Free Hand
 
+> **This copy adds Linux.** It is [ziyu/free-hand](https://github.com/ziyu/free-hand) with a second
+> version for Linux and Hyprland in [`linux/`](linux/README.md), where Free Hand's control of apps by
+> name is joined with screenpilot (an AI that sees the screen, with its own cursor and a STOP key).
+> The Mac app is as ziyu made it; the rest of this page is about the Mac app. Not an official release.
+
 **A helping hand. Not a cloud.**
 
 [简体中文](README.zh-CN.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Validation](docs/VALIDATION.md)
@@ -38,7 +43,8 @@ checkpoint entirely on your Apple Silicon Mac.
 | Diagnostics | Native `--doctor`, engine doctor, real-inference smoke tests |
 | Accessibility detection | Same-process trust, external read and input preflight; explicit refresh/connect and identity details |
 | Safe practice app | Disposable native Playground, no network or personal data |
-| Windows/Linux, isolated background desktop, writing generation | **Not supported** |
+| Linux (Hyprland) | A version of its own: [`linux/`](linux/README.md) |
+| Windows, isolated background desktop, writing generation | **Not supported** |
 
 This is an initial developer release, not a universal autonomous computer-use agent.
 The small decision model chooses from observed options; it does not generate

@@ -1,5 +1,11 @@
 # Changelog
 
+## Linux (this copy)
+
+- A version for Linux and Hyprland in `linux/`: screenpilot, with Free Hand's exact commands and its
+  control of apps by name on Linux's accessibility bus, and Magnitude as one of its engines.
+- `flake.nix`: the package and the NixOS module.
+
 ## Unreleased — installation guard (no app binary update)
 
 - Stop identity-changing ad-hoc installs before replacing the user's current app;
