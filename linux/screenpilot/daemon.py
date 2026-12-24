@@ -503,9 +503,9 @@ class Daemon:
 
     async def confirm(self, question, body=None):
         """Yes or No from the overlay's confirm box (a rect the AI can't click). Nobody to ask,
-        or no answer in two minutes, is no. After "Allow all", yes for the rest of the run, but
-        never for a question with a body: text that is about to be written, for you to read."""
-        if self.allow_all and body is None:
+        or no answer in two minutes, is no. After "Allow all", yes for the rest of the run.
+        body: text that is about to be written to a file, shown whole."""
+        if self.allow_all:
             return True
         if not self.listeners:
             return False
@@ -524,7 +524,7 @@ class Daemon:
     def answer_confirm(self, cid, yes, every=False):
         fut = self.confirms.get(cid)
         if fut and not fut.done():
-            self.allow_all = bool(yes and every)
+            self.allow_all = self.allow_all or bool(yes and every)
             fut.set_result(bool(yes))
 
     def set_state(self, state):

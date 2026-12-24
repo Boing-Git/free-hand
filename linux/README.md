@@ -100,7 +100,7 @@ itself:
   from the screen's own resolution; where the app gives its words (see above), the spelling comes
   from there. It scrolls and reads again for more, and lines it already has are kept once.
 - **save** adds everything to the end of a file, **after showing you the text and the file**. It asks
-  every time, even with `confirm` on never or after "Allow all".
+  even with `confirm` on never, unless you chose "Allow all" in this run.
 
 It only ever adds, and only to notes (.txt .md .org .rst .csv) that are visible in your home folder.
 The file as it was goes to `~/.local/state/screenpilot/backups`. The original is never deleted. Text

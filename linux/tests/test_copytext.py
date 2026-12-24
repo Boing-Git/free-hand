@@ -93,11 +93,14 @@ class CopyRunTest(FileTest, unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.file.exists())
         self.assertIn("Read, but not saved:\na\nb", out)
 
-    async def test_allow_all_does_not_cover_a_save(self):
+    async def test_allow_all_covers_a_save_and_a_save_does_not_end_it(self):
         d = ActDaemon(Scripted())
-        d.allow_all = True
-        self.assertTrue(await d.confirm("click?"))
         self.assertFalse(await d.confirm("Add this?", "text"))  # nobody there to read it: no
+        for every in (True, False):  # Allow all, then a plain yes to a question that was still open
+            d.confirms[1] = asyncio.get_running_loop().create_future()
+            d.answer_confirm(1, True, every)
+        self.assertTrue(await d.confirm("Add this?", "text"))
+        self.assertTrue(await d.confirm("click?"))
 
     def test_the_models_words(self):
         p = plan_from_json('{"reason": "r", "actions": [{"action": "read", "text": "notes"}, {"action": "save", "file": "/h/t.txt"}], "expect": ""}', (10, 10))

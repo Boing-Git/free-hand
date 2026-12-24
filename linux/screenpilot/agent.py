@@ -181,7 +181,8 @@ async def _read(d, a, kept, log):
 
 
 async def _save(d, a, kept):
-    """Adds what was read to a file, after you have seen where and what. None: you said no."""
+    """Adds what was read to a file, after you have seen where and what (or allowed all in this run).
+    None: you said no."""
     if not kept:
         return "refused: nothing was read yet"
     try:

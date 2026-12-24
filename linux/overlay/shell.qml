@@ -545,7 +545,7 @@ ShellRoot {
                                 spacing: 8
                                 topPadding: 8      // supporting text to actions: 24
                                 Button { filled: false; label: "Cancel"; onClicked: root.answerConfirm(false) }
-                                Button { visible: dialog.body === ""; filled: false; label: "Allow all"; onClicked: root.answerConfirm(true, true) }  // the rest of this run
+                                Button { filled: false; label: "Allow all"; onClicked: root.answerConfirm(true, true) }  // the rest of this run
                                 Button { label: dialog.body ? "Save" : "Allow once"; onClicked: root.answerConfirm(true) }
                             }
                         }
