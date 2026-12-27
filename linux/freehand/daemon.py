@@ -148,7 +148,7 @@ class Daemon:
         return await desktop.locked(self.cfg)
 
     async def execute(self, action, shot):
-        from . import executor
+        from . import desktop, executor
         if await self.locked():  # checked at each action: the screen can lock while the model thinks
             raise RuntimeError("the screen is locked, so I stopped: I never act at the lock screen")
         if action.kind == "tool":
@@ -156,18 +156,26 @@ class Daemon:
         while self.state == "paused":   # the user has the controls
             await asyncio.sleep(0.05)
         sandboxed = self.sandbox_display() is not None
-        if action.kind == "key" and not sandboxed and not action.target and len(action.keys.split()) == 1:
+        dots = not sandboxed and desktop.there(self.cfg)
+        if action.kind == "key" and dots and not action.target and len(action.keys.split()) == 1:
             # Hyprland runs its binds for real keys only: a combo bound there runs as that
             # shortcut, as the user's own press would; any other key is typed
-            from . import desktop
             before = await self._addresses()
             r = await desktop.run(self.cfg, "shortcut_run", {"name": action.keys})
             if not str(r.get("result", "")).startswith("no shortcut"):
                 return await self._command("shortcut_run", {"name": action.keys}, r, before)
         if action.kind in ("press", "fill"):
             return await self._control(action, shot, sandboxed)
-        if action.kind == "focus" and not sandboxed:  # the layout's way: the canvas pans, the columns scroll
+        if action.kind == "focus" and dots:  # the layout's way: the canvas pans, the columns scroll
             return await self._command("window_show", {"app": action.target})
+        if action.kind == "focus":
+            try:
+                await self.input.focus_window(action.target)
+            except (RuntimeError, TimeoutError) as e:
+                return f"refused: {e}"
+            if not sandboxed:
+                self.ai_window = (await self.active_window()).get("address")
+            return "focus done"
         if action.kind in ("type", "key") and not sandboxed:
             problem = await self._keys_target()
             if problem:
@@ -379,7 +387,7 @@ class Daemon:
         a = await self.active_window()
         if not self.ai_window:
             return (f"the keys would go to {a.get('class') or 'no window'}, which you didn't pick: click into "
-                    "the window you mean, or bring it up with window_show, first")
+                    "the window you mean, or bring it up (window_show, or focus), first")
         if a.get("address") != self.ai_window:
             try:
                 await self.focus_address(self.ai_window)

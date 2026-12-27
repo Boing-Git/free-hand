@@ -464,7 +464,10 @@ class LocalSession:
         if self.system is None:
             specs = await desktop.specs(self.b.cfg)
             self.commands = {t["name"] for t in specs}
-            parts = [ACT_LOCAL, _where(self.b.cfg)]
+            # window_show and files_search are among the commands: without them, the prompt names neither
+            rules = ACT_LOCAL if specs else ACT_LOCAL.replace("(window_show)", "(focus)").replace(
+                " Find the file's full path with files_search.", " The file needs its full path.")
+            parts = [rules, _where(self.b.cfg)]
             if specs:
                 parts += [COMMANDS, 'To use one: {"action": "<command>", "args": {...}}, e.g. '
                           '{"action": "media", "args": {"action": "play_pause"}}. The commands:\n'

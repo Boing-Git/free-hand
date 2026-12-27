@@ -226,6 +226,13 @@ class LocalTest(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(plan.actions[0].x, 625)   # the closer look's middle, on the screenshot
         self.assertAlmostEqual(plan.actions[0].y, 500)
 
+    async def test_without_the_dotfiles_the_rules_name_no_command_of_theirs(self):
+        b, seen = local('{"action": "wait"}')
+        await b.session("x").step(obs())
+        rules = seen[0]["messages"][0]["content"]
+        self.assertNotIn("files_search", rules)
+        self.assertNotIn("window_show", rules)
+
     async def test_two_retries_then_an_error(self):
         b, seen = local("no idea", "still none", '{"action": "wait"}')
         self.assertEqual((await b.session("x").step(obs())).actions, [Action("wait")])

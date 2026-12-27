@@ -161,6 +161,26 @@ class DesktopTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("window_show -> ok", await d.execute(Action("focus", target="spotify"), None))
         self.assertEqual(json.loads(self.log.read_text().splitlines()[-1])[:2], ["window_show", {"app": "spotify"}])
 
+    async def test_without_the_dotfiles_keys_and_focus_still_work(self):
+        class Hypr(Recorder):
+            @contextlib.asynccontextmanager
+            async def burst(self, user_moved):
+                yield
+
+            async def focus_window(self, target):
+                if target != "firefox":
+                    raise RuntimeError(f"no window matches {target!r}")
+                d.fake_active = {"address": "0xfox"}
+        d = FakeDaemon(dict(self.cfg, dotfiles="/nonexistent", mode="shared"), input=Hypr())
+        d.ai_window, d.fake_active = "0x1", {"address": "0x1"}
+        shot = Shot(b"", Frame(0, 0, 100, 100, 100, 100))
+        self.assertEqual(await d.execute(Action("key", keys="ctrl+l"), shot), "key done")
+        self.assertIn(ord("l"), d.input.typed())
+        self.assertEqual(await d.execute(Action("focus", target="firefox"), shot), "focus done")
+        self.assertEqual(d.ai_window, "0xfox")              # and the keys go there from now on
+        self.assertIn("no window matches", await d.execute(Action("focus", target="gimp"), shot))
+        self.assertEqual(d.ai_window, "0xfox")
+
     async def test_the_glide_names_the_shell_whose_mascot_rides_the_cursor(self):
         d = FakeDaemon(self.cfg, input=Recorder())
         d.shell, events = "droplet", []
@@ -238,6 +258,16 @@ class DesktopTest(unittest.IsolatedAsyncioTestCase):
         shell.write_text('#!/bin/sh\n[ "$*" = "ipc call lock isLocked" ] && echo true\n')
         shell.chmod(0o755)
         self.assertTrue(await desktop.locked(self.cfg))
+
+    async def test_any_other_lock_screen_comes_from_hyprland(self):
+        bin_ = Path(self.cfg["dotfiles"]) / "bin"
+        bin_.mkdir()
+        hyprctl = bin_ / "hyprctl"
+        with mock.patch.dict(os.environ, {"PATH": f"{bin_}:{os.environ['PATH']}"}):
+            for answer in ("true", "false"):
+                hyprctl.write_text(f'#!/bin/sh\n[ "$*" = locked ] && echo {answer}\n')
+                hyprctl.chmod(0o755)
+                self.assertEqual(await desktop.locked(dict(self.cfg, dotfiles="/nonexistent")), answer == "true")
 
     async def test_bad_arguments_are_refused(self):
         d = FakeDaemon(self.cfg, input=Recorder())

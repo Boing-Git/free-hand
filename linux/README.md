@@ -210,8 +210,8 @@ Limits:
   run, before typing where a password is asked for, and before anything whose text, keys or the
   AI's own words look like deleting, sending, buying or sudo. Set `confirm` to always or never.
   No answer within 2 minutes means no.
-- Nothing is done while the screen is locked (the running shell's `lock.isLocked`, checked at every
-  action): the run stops there. A model shown the lock screen tries to type a password.
+- Nothing is done while the screen is locked (the running shell's `lock.isLocked`, or Hyprland's own
+  `hyprctl locked` for hyprlock and the like, checked at every action): the run stops there. A model shown the lock screen tries to type a password.
 - Every run is logged in `~/.local/state/freehand/runs/<time>/`: the goal, one JSON line per
   step (the model's reply as it came, its actions, what each did, how long each part took, the
   screenshot path), the screenshots. The last 20 runs are kept.
@@ -237,6 +237,10 @@ to hunting for an icon.
 - Changing files or rules (`dotfile_edit`, `dotfile_new`, `dotfile_remove`, `dotfile_undo`, `automation_save`, window rules) and
   power ask first, and so do shortcuts that suspend, log out or kill. The screen AI's own
   shortcuts (STOP, resume, ask, act…) are refused.
+
+**Without the dotfiles** there are no such commands: the AI has the mouse, the keyboard, the controls
+by name and `focus` for your open windows. It can't start an app itself, so open the ones it needs
+first (or `freehand sandbox run firefox`), and give it a notes file by its full path.
 
 ## Models
 
