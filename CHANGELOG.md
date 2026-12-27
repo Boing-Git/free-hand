@@ -5,6 +5,7 @@
 - A version for Linux and Hyprland in `linux/`: an AI that sees the screen, with Free Hand's exact commands and its
   control of apps by name on Linux's accessibility bus, and Magnitude as one of its engines.
 - Copying text from an app into a notes file: `read` and `save`.
+- Works without the dotfiles it comes from: keys, window focus and the lock-screen check use Hyprland itself.
 - `flake.nix`: the package and the NixOS module.
 
 ## Unreleased — installation guard (no app binary update)

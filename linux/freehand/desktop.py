@@ -37,6 +37,11 @@ def _tools(cfg):
     return Path(os.path.expanduser(cfg["dotfiles"])) / "scripts" / "dotfiles"
 
 
+def there(cfg):
+    """The dotfiles, whose commands these are: without them keys and focus go straight to Hyprland."""
+    return _tools(cfg).exists()
+
+
 async def specs(cfg):
     """[{name, description, parameters}] for every command; [] without the dotfiles."""
     path = _tools(cfg)
@@ -117,12 +122,15 @@ async def _shortcuts():
 
 
 async def locked(cfg):
-    """True while the running shell's lock screen is up (each shell answers lock.isLocked)."""
-    try:
-        out = await proc.run([_tools(cfg).with_name("shell"), "ipc", "call", "lock", "isLocked"], timeout=5)
-    except (RuntimeError, OSError, TimeoutError):
-        return False  # no shell answering: no lock screen of its own either
-    return out.decode().strip() == "true"
+    """True while a lock screen is up: the running shell's (lock.isLocked), or any other
+    (hyprlock, swaylock...), which Hyprland itself knows of."""
+    for cmd in ([_tools(cfg).with_name("shell"), "ipc", "call", "lock", "isLocked"], ["hyprctl", "locked"]):
+        try:
+            if (await proc.run(cmd, timeout=5)).decode().strip() == "true":
+                return True
+        except (RuntimeError, OSError, TimeoutError):
+            pass  # that one doesn't answer
+    return False
 
 
 async def current_shell(cfg):
